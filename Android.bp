@@ -1,0 +1,39 @@
+// external/fwupd (mateusseiboth/fwupd, a fork of github.com/fwupd/fwupd): the Soong side of LineageOS for PCs'
+// firmware updates. The daemon itself is upstream's binder build (-Dbuild=binder), made with the NDK by
+// device/pc/pc_x86_64/firmware/build_fwupd.sh (meson, static glib/curl/openssl) and copied into vendor; Soong only
+// makes the Java client of its binder interface for System updates (PcInstaller).
+package {
+    default_applicable_licenses: ["external_fwupd_license"],
+}
+
+license {
+    name: "external_fwupd_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-LGPL-2.1"],
+    license_text: ["COPYING"],
+}
+
+// contrib/android/aidl as upstream ships it (@VintfStability): the daemon runs on vendor, the app on system_ext.
+// No version is frozen yet (upstream's interface is new and still grows); `m org.freedesktop.fwupd-freeze-api`
+// makes version 1 in aidl_api/ once the first build ran, and a change upstream then becomes version 2.
+aidl_interface {
+    name: "org.freedesktop.fwupd",
+    stability: "vintf",
+    local_include_dir: "contrib/android/aidl",
+    srcs: ["contrib/android/aidl/org/freedesktop/fwupd/*.aidl"],
+    backend: {
+        java: {
+            enabled: true,
+            platform_apis: true,
+        },
+        cpp: {
+            enabled: false,
+        },
+        ndk: {
+            enabled: false,
+        },
+        rust: {
+            enabled: false,
+        },
+    },
+}
