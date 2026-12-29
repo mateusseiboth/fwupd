@@ -313,7 +313,9 @@ if giounix.found()
   conf.set('HAVE_GIO_UNIX', '1')
 endif
 gmodule = dependency('gmodule-2.0')
-if host_machine.system() in ['linux', 'android']
+# Android runs the Linux kernel: plugins that only need its sysfs, ioctls and EFI variables build there too
+host_linux_kernel = host_machine.system() in ['linux', 'android']
+if host_linux_kernel
   conf.set('HAVE_UDEV', '1')
 endif
 if get_option('udev_hotplug')
@@ -960,7 +962,7 @@ umockdev = dependency(
   ),
 )
 
-allow_uefi = host_machine.system() in ['linux', 'freebsd'] and host_machine.cpu_family() in [
+allow_uefi = (host_linux_kernel or host_machine.system() == 'freebsd') and host_machine.cpu_family() in [
   'x86_64',
   'aarch64',
   'riscv64',

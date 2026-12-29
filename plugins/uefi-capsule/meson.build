@@ -14,8 +14,10 @@ endif
 plugin_quirks += files('uefi-capsule.quirk')
 
 backend_srcs = ['fu-uefi-capsule-backend.c']
-if host_machine.system() == 'linux'
+if host_linux_kernel
   backend_srcs += 'fu-uefi-capsule-backend-linux.c'
+endif
+if host_machine.system() == 'linux'
   # replace @localstatedir@
   con2 = configuration_data()
   con2.set('localstatedir', localstatedir)
@@ -29,7 +31,7 @@ if host_machine.system() == 'linux'
   )
 elif host_machine.system() == 'freebsd'
   backend_srcs += 'fu-uefi-capsule-backend-freebsd.c'
-else
+elif host_machine.system() != 'android'
   error('no ESRT support for @0@'.format(host_machine.system()))
 endif
 

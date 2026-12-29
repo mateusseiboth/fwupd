@@ -1,4 +1,4 @@
-host_machine.system() == 'linux' or subdir_done()
+host_linux_kernel or subdir_done()
 libmnl.found() or subdir_done()
 cc.has_header_symbol(
   'linux/devlink.h',

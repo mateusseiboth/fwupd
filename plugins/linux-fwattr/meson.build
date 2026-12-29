@@ -1,5 +1,5 @@
 allow_uefi or subdir_done()
-host_machine.system() == 'linux' or subdir_done()
+host_linux_kernel or subdir_done()
 
 if get_option('tests')
   subdir('tests')
