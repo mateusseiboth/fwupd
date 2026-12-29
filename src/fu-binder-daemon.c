@@ -199,7 +199,17 @@ fu_binder_daemon_action_id_requires_root(const gchar *action_id)
 	return TRUE;
 }
 
-/* no polkit, so require the calling process to be root before performing a privileged action */
+/* Android's system UID (AID_SYSTEM) in any user: the platform's own apps, e.g. a settings or updates UI */
+#define FU_BINDER_DAEMON_AID_SYSTEM	 1000
+#define FU_BINDER_DAEMON_AID_USER_OFFSET 100000
+
+static gboolean
+fu_binder_daemon_is_privileged_uid(uid_t uid)
+{
+	return uid == 0 || uid % FU_BINDER_DAEMON_AID_USER_OFFSET == FU_BINDER_DAEMON_AID_SYSTEM;
+}
+
+/* no polkit, so require the calling process to be root or the system UID before performing a privileged action */
 gboolean
 fu_binder_daemon_authorize(FuBinderDaemon *self, const gchar *action_id, GError **error)
 {
@@ -208,11 +218,11 @@ fu_binder_daemon_authorize(FuBinderDaemon *self, const gchar *action_id, GError 
 	/* harmful actions, or ones that are not trusted by Jcat signatures */
 	if (fu_binder_daemon_action_id_requires_root(action_id)) {
 		uid_t calling_uid = AIBinder_getCallingUid();
-		if (calling_uid != 0) {
+		if (!fu_binder_daemon_is_privileged_uid(calling_uid)) {
 			g_set_error(error,
 				    FWUPD_ERROR,
 				    FWUPD_ERROR_AUTH_FAILED,
-				    "%s requires root, but caller uid is %u",
+				    "%s requires root or the system uid, but caller uid is %u",
 				    action_id,
 				    (guint)calling_uid);
 			return FALSE;
